@@ -58,6 +58,7 @@
 
     .hud {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
       font-size: 0.9rem;
@@ -76,7 +77,7 @@
     }
 
     .container {
-      max-width: 820px;
+      max-width: 780px;
       margin: 28px auto 64px;
       padding: 0 18px;
     }
@@ -85,9 +86,10 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 24px;
+      padding: 26px;
       margin-bottom: 18px;
       box-shadow: 0 2px 6px rgba(14, 31, 91, 0.04);
+      transition: filter 0.15s ease;
     }
 
     h1, h2, h3 {
@@ -106,7 +108,7 @@
       letter-spacing: 0.04em;
       padding: 4px 10px;
       border-radius: 6px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .form-grid {
@@ -149,23 +151,31 @@
       margin-bottom: 18px;
     }
 
+    .q-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
     .q-title {
+      font-size: 1.08rem;
       font-weight: 600;
-      margin-bottom: 12px;
+      margin-bottom: 16px;
       text-align: left;
     }
 
     .options {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .opt-label {
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      padding: 10px 12px;
+      padding: 12px 14px;
       border: 1px solid var(--border);
       border-radius: 8px;
       cursor: pointer;
@@ -177,9 +187,55 @@
       border-color: var(--accent);
     }
 
+    .opt-label.selected {
+      background: #e9f5ff;
+      border-color: var(--navy);
+    }
+
     .opt-label input {
       margin-top: 4px;
       accent-color: var(--navy);
+    }
+
+    .nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .jump-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .jump-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .jump-dot.answered {
+      background: #e6f4fe;
+      border-color: var(--accent);
+      color: var(--navy);
+    }
+
+    .jump-dot.current {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
     }
 
     .btn {
@@ -187,14 +243,21 @@
       color: #ffffff;
       border: none;
       border-radius: 8px;
-      padding: 12px 22px;
-      font-size: 0.96rem;
+      padding: 11px 20px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .btn:hover { background: var(--deep-navy); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #e8eef7;
+      color: var(--deep-navy);
+    }
+
+    .btn-secondary:hover { background: #d6e1f2; }
 
     .btn-accent {
       background: var(--accent);
@@ -261,12 +324,12 @@
       <h1>Baseline Design &amp; Design Aptitude Check</h1>
       <p>
         This 25-question check helps plan our one-day design workshop and five weekly feedback sessions.
-        There is no pass/fail score—choose the one clearest option for each item.
+        One question is shown per screen—there is no pass/fail score, so pick the clearest option for each item.
       </p>
       <div class="rules-box">
         <strong>Session guidelines (proctored mode):</strong><br />
-        1. Duration: <strong>30 minutes</strong> across 25 multiple-choice questions.<br />
-        2. The check runs in <strong>fullscreen mode</strong>. Switching tabs, leaving the browser window, or exiting fullscreen logs a warning.<br />
+        1. Duration: <strong>30 minutes</strong> across 25 multiple-choice questions (one per screen).<br />
+        2. The check runs in <strong>fullscreen mode</strong>. Switching tabs, leaving the browser window, pressing screenshot shortcuts, or exiting fullscreen blurs the screen and logs a warning.<br />
         3. Reaching <strong>3 warnings</strong> or running out of time submits your current answers automatically.<br />
         4. Copy, paste, and right-click are paused while the check is open.
       </div>
@@ -291,14 +354,12 @@
       </form>
     </section>
 
-    <!-- QUIZ SCREEN -->
+    <!-- SINGLE-QUESTION QUIZ SCREEN -->
     <form id="quizForm" class="hidden">
-      <div id="questionsMount"></div>
-      <div class="card">
-        <p style="margin-top:0; color: var(--muted);">
-          Check that you have picked an option for all 25 questions, then submit your responses.
-        </p>
-        <button type="submit" class="btn" id="submitBtn">Submit Check</button>
+      <div class="card" id="questionStage"></div>
+      <div class="card" style="padding: 16px 20px;">
+        <div style="font-size: 0.82rem; font-weight: 700; color: var(--muted);">Question Navigator</div>
+        <div class="jump-strip" id="jumpStrip"></div>
       </div>
     </form>
 
@@ -359,6 +420,8 @@
       { id: 25, sec: "Section 3 — Design Aptitude", q: "For a Grade 4 sheet on \"Handling Mistakes Calmly\", which simple picture idea fits children best?", opts: { A: "A dark courtroom hammer hitting a desk", B: "A crinkled paper boat refolded into a paper plane, showing a mistake can become a fresh try", C: "A flashing red siren saying \"FAILURE\"", D: "An empty corporate boardroom" } }
     ];
 
+    var answers = {};
+    var currentIndex = 0;
     var sessionActive = false;
     var submitted = false;
     var remainingSeconds = TOTAL_SECONDS;
@@ -378,47 +441,133 @@
         .replace(/"/g, "&quot;");
     }
 
-    function renderQuestions() {
-      var mount = document.getElementById("questionsMount");
-      var lastSec = "";
+    function applyWatermark(labelText) {
+      var existing = document.getElementById("proctorWatermark");
+      if (existing) existing.remove();
+
+      var canvas = document.createElement("canvas");
+      canvas.width = 340;
+      canvas.height = 170;
+      var ctx = canvas.getContext("2d");
+      ctx.rotate((-20 * Math.PI) / 180);
+      ctx.font = "600 13px system-ui, sans-serif";
+      ctx.fillStyle = "rgba(14, 31, 91, 0.08)";
+      ctx.fillText(labelText, -10, 95);
+
+      var layer = document.createElement("div");
+      layer.id = "proctorWatermark";
+      layer.style.cssText =
+        "position:fixed;inset:0;z-index:25;pointer-events:none;" +
+        "background-image:url(" + canvas.toDataURL("image/png") + ");" +
+        "background-repeat:repeat;";
+      document.body.appendChild(layer);
+    }
+
+    function obscureQuizBriefly(ms) {
+      var quiz = document.getElementById("quizForm");
+      if (!quiz || !sessionActive || submitted) return;
+      quiz.style.filter = "blur(14px)";
+      setTimeout(function () {
+        if (document.hasFocus()) quiz.style.filter = "";
+      }, ms || 1500);
+    }
+
+    function updateProgress() {
+      var answered = 0;
+      for (var i = 1; i <= QUESTIONS.length; i++) {
+        if (answers[String(i)]) answered++;
+      }
+      document.getElementById("progressPill").textContent = "Answered: " + answered + " / " + QUESTIONS.length;
+    }
+
+    function renderJumpStrip() {
+      var strip = document.getElementById("jumpStrip");
       var html = "";
       for (var i = 0; i < QUESTIONS.length; i++) {
-        var item = QUESTIONS[i];
-        html += '<div class="card">';
-        if (item.sec !== lastSec) {
-          html += '<div class="section-tag">' + escapeHtml(item.sec) + '</div>';
-          lastSec = item.sec;
-        }
-        html += '<div class="q-title">Q' + item.id + '. ' + escapeHtml(item.q) + '</div>';
-        html += '<div class="options">';
-        ["A", "B", "C", "D"].forEach(function (letter) {
-          html += '<label class="opt-label">' +
-            '<input type="radio" name="q_' + item.id + '" value="' + letter + '" />' +
-            '<span><strong>' + letter + '.</strong> ' + escapeHtml(item.opts[letter]) + '</span>' +
-            '</label>';
-        });
-        html += '</div></div>';
+        var qId = String(QUESTIONS[i].id);
+        var cls = "jump-dot";
+        if (answers[qId]) cls += " answered";
+        if (i === currentIndex) cls += " current";
+        html += '<button type="button" class="' + cls + '" data-idx="' + i + '">' + (i + 1) + '</button>';
       }
-      mount.innerHTML = html;
-      mount.addEventListener("change", updateProgress);
+      strip.innerHTML = html;
+      strip.querySelectorAll(".jump-dot").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          currentIndex = Number(btn.getAttribute("data-idx"));
+          renderCurrentQuestion();
+        });
+      });
+    }
+
+    function renderCurrentQuestion() {
+      var stage = document.getElementById("questionStage");
+      var item = QUESTIONS[currentIndex];
+      var selected = answers[String(item.id)] || "";
+      var isLast = currentIndex === QUESTIONS.length - 1;
+
+      var html =
+        '<div class="section-tag">' + escapeHtml(item.sec) + '</div>' +
+        '<div class="q-counter">Question ' + (currentIndex + 1) + ' of ' + QUESTIONS.length + '</div>' +
+        '<div class="q-title">' + escapeHtml(item.q) + '</div>' +
+        '<div class="options">';
+
+      ["A", "B", "C", "D"].forEach(function (letter) {
+        var isSel = selected === letter;
+        html +=
+          '<label class="opt-label' + (isSel ? ' selected' : '') + '">' +
+          '<input type="radio" name="active_q" value="' + letter + '"' + (isSel ? ' checked' : '') + ' />' +
+          '<span><strong>' + letter + '.</strong> ' + escapeHtml(item.opts[letter]) + '</span>' +
+          '</label>';
+      });
+
+      html += '</div><div class="nav-row">';
+      html += '<button type="button" class="btn btn-secondary" id="prevBtn"' + (currentIndex === 0 ? ' disabled' : '') + '>Previous</button>';
+      if (isLast) {
+        html += '<button type="submit" class="btn" id="submitBtn">Submit Check</button>';
+      } else {
+        html += '<button type="button" class="btn" id="nextBtn">Next Question</button>';
+      }
+      html += '</div>';
+
+      stage.innerHTML = html;
+
+      stage.querySelectorAll('input[name="active_q"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          answers[String(item.id)] = radio.value;
+          updateProgress();
+          renderCurrentQuestion();
+        });
+      });
+
+      var prevBtn = document.getElementById("prevBtn");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+          if (currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+          }
+        });
+      }
+
+      var nextBtn = document.getElementById("nextBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          if (currentIndex < QUESTIONS.length - 1) {
+            currentIndex++;
+            renderCurrentQuestion();
+          }
+        });
+      }
+
+      renderJumpStrip();
     }
 
     function collectResponses() {
       var out = {};
       for (var i = 1; i <= QUESTIONS.length; i++) {
-        var checked = document.querySelector('input[name="q_' + i + '"]:checked');
-        out[String(i)] = checked ? checked.value : "";
+        out[String(i)] = answers[String(i)] || "";
       }
       return out;
-    }
-
-    function updateProgress() {
-      var resp = collectResponses();
-      var answered = 0;
-      Object.keys(resp).forEach(function (k) {
-        if (resp[k]) answered++;
-      });
-      document.getElementById("progressPill").textContent = "Answered: " + answered + " / " + QUESTIONS.length;
     }
 
     function formatClock(sec) {
@@ -488,6 +637,8 @@
       sessionActive = false;
       clearInterval(timerHandle);
       document.body.classList.remove("proctor-active");
+      var wm = document.getElementById("proctorWatermark");
+      if (wm) wm.remove();
       document.getElementById("warningOverlay").classList.add("hidden");
       document.getElementById("quizForm").classList.add("hidden");
       document.getElementById("doneCard").classList.remove("hidden");
@@ -547,7 +698,8 @@
       startTimestamp = Date.now();
       sessionActive = true;
 
-      renderQuestions();
+      renderCurrentQuestion();
+      applyWatermark(participant.name + " · " + attemptRefId);
       document.getElementById("introCard").classList.add("hidden");
       document.getElementById("hudBar").classList.remove("hidden");
       document.getElementById("quizForm").classList.remove("hidden");
@@ -573,6 +725,7 @@
 
     document.getElementById("resumeBtn").addEventListener("click", function () {
       document.getElementById("warningOverlay").classList.add("hidden");
+      document.getElementById("quizForm").style.filter = "";
       requestFullscreenSafe();
     });
 
@@ -581,12 +734,34 @@
     });
 
     window.addEventListener("blur", function () {
+      var quiz = document.getElementById("quizForm");
+      if (quiz && sessionActive && !submitted) quiz.style.filter = "blur(14px)";
       recordViolation("Left the assessment window");
+    });
+
+    window.addEventListener("focus", function () {
+      var quiz = document.getElementById("quizForm");
+      if (quiz) quiz.style.filter = "";
     });
 
     document.addEventListener("fullscreenchange", function () {
       if (sessionActive && !submitted && !document.fullscreenElement) {
         recordViolation("Exited fullscreen mode");
+      }
+    });
+
+    document.addEventListener("keyup", function (e) {
+      if (!sessionActive || submitted) return;
+      var k = e.key.toLowerCase();
+      var isWinSnip = e.metaKey && e.shiftKey && k === "s";
+      var isMacShot = e.metaKey && e.shiftKey && ["3", "4", "5"].indexOf(k) !== -1;
+
+      if (k === "printscreen" || isWinSnip || isMacShot) {
+        obscureQuizBriefly(2000);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText("").catch(function () {});
+        }
+        recordViolation("Screenshot shortcut detected (" + e.key + ")");
       }
     });
 
