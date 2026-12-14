@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quad Mind Creations — Design &amp; Aptitude Check</title>
+  <style>
+    :root {
+      --navy: #00257e;
+      --deep-navy: #0e1f5b;
+      --accent: #0099f3;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16203a;
+      --muted: #52607a;
+      --border: #d7dfec;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --ok: #065f46;
+      --ok-bg: #d1fae5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    body.proctor-active {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--deep-navy);
+      color: #ffffff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(14, 31, 91, 0.2);
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pill.warn {
+      background: #ffb20a;
+      color: #16203a;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 28px auto 64px;
+      padding: 0 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(14, 31, 91, 0.04);
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      color: var(--deep-navy);
+      text-align: left;
+    }
+
+    .section-tag {
+      display: inline-block;
+      background: #e6f4fe;
+      color: var(--navy);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.88rem;
+      font-weight: 600;
+      gap: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      padding: 10px 12px;
+      border: 1px solid #b9c6dc;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+
+    .rules-box {
+      background: #f8fafd;
+      border-left: 4px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .q-title {
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .opt-label:hover {
+      background: #f2f8ff;
+      border-color: var(--accent);
+    }
+
+    .opt-label input {
+      margin-top: 4px;
+      accent-color: var(--navy);
+    }
+
+    .btn {
+      background: var(--navy);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn:hover { background: var(--deep-navy); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .hidden { display: none !important; }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(14, 31, 91, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .overlay-box {
+      background: #ffffff;
+      max-width: 440px;
+      width: 100%;
+      border-radius: 14px;
+      padding: 26px;
+      text-align: left;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .alert-inline {
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    .status-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-title">Quad Mind Creations — Design &amp; Aptitude Check (25 Qs)</div>
+    <div class="hud hidden" id="hudBar">
+      <span class="pill" id="progressPill">Answered: 0 / 25</span>
+      <span class="pill" id="violationPill">Warnings: 0 / 3</span>
+      <span class="pill warn" id="timerPill">30:00</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- INTRO SCREEN -->
+    <section class="card" id="introCard">
+      <h1>Baseline Design &amp; Design Aptitude Check</h1>
+      <p>
+        This 25-question check helps plan our one-day design workshop and five weekly feedback sessions.
+        There is no pass/fail score—choose the one clearest option for each item.
+      </p>
+      <div class="rules-box">
+        <strong>Session guidelines (proctored mode):</strong><br />
+        1. Duration: <strong>30 minutes</strong> across 25 multiple-choice questions.<br />
+        2. The check runs in <strong>fullscreen mode</strong>. Switching tabs, leaving the browser window, or exiting fullscreen logs a warning.<br />
+        3. Reaching <strong>3 warnings</strong> or running out of time submits your current answers automatically.<br />
+        4. Copy, paste, and right-click are paused while the check is open.
+      </div>
+
+      <form id="startForm">
+        <div class="form-grid">
+          <label class="field">Full Name *
+            <input type="text" id="candName" required placeholder="e.g. Ananya Rao" />
+          </label>
+          <label class="field">Role *
+            <input type="text" id="candRole" required placeholder="e.g. Graphic Designer / Trainer" />
+          </label>
+          <label class="field">Email Address *
+            <input type="email" id="candEmail" required placeholder="name@example.com" />
+          </label>
+          <label class="field">Phone Number *
+            <input type="tel" id="candPhone" required placeholder="10-digit mobile number" />
+          </label>
+        </div>
+        <div id="startError" class="alert-inline hidden"></div>
+        <button type="submit" class="btn">Enter Fullscreen &amp; Start Check</button>
+      </form>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <form id="quizForm" class="hidden">
+      <div id="questionsMount"></div>
+      <div class="card">
+        <p style="margin-top:0; color: var(--muted);">
+          Check that you have picked an option for all 25 questions, then submit your responses.
+        </p>
+        <button type="submit" class="btn" id="submitBtn">Submit Check</button>
+      </div>
+    </form>
+
+    <!-- COMPLETION SCREEN -->
+    <section class="card hidden" id="doneCard">
+      <h2>Responses Recorded</h2>
+      <p id="doneSummary">Thank you for completing the 25-question design check.</p>
+      <div id="syncStatus" class="status-ok">Syncing to the QMC response sheet...</div>
+    </section>
+  </main>
+
+  <!-- PROCTOR WARNING OVERLAY -->
+  <div class="overlay hidden" id="warningOverlay">
+    <div class="overlay-box">
+      <h3 style="color: var(--danger);">Proctoring Warning</h3>
+      <p id="warningMessage"></p>
+      <p style="font-size: 0.88rem; color: var(--muted);">
+        Return to fullscreen to continue. On the 3rd warning, your answers submit automatically.
+      </p>
+      <button type="button" class="btn btn-accent" id="resumeBtn">Return to Fullscreen &amp; Continue</button>
+    </div>
+  </div>
+
+  <script>
+    var SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbzfYFNi4YwPwCDGtF9D5XO6J5GXEx2yci8bBj6P--z84gzDfyONkepYSDSUrO2uSaEg/exec";
+
+    var TOTAL_SECONDS = 30 * 60;
+    var MAX_VIOLATIONS = 3;
+    var PENDING_QUEUE_KEY = "qmc_design_pending_submissions_v1";
+
+    var QUESTIONS = [
+      { id: 1,  sec: "Section 1 — Simple Design Basics", q: "A Grade 4 worksheet has its title, instructions, and footer all set in 14 pt bold. What is the main problem?", opts: { A: "14 pt text cannot be printed on A4 paper", B: "Readers cannot quickly tell what to read first", C: "Grade 4 sheets should use only capital letters", D: "Footers should be bigger than titles" } },
+      { id: 2,  sec: "Section 1 — Simple Design Basics", q: "Which text size order is clearest on a trainer manual page?", opts: { A: "Title 11 pt, body 16 pt, page number 20 pt", B: "Title 22 pt, subheading 14 pt, body 10.5 pt", C: "Title 12 pt, subheading 12 pt, body 12 pt", D: "Title 28 pt, subheading 26 pt, body 24 pt" } },
+      { id: 3,  sec: "Section 1 — Simple Design Basics", q: "Why is left-aligned body text usually easier for children to read than justified text (stretched to both edges)?", opts: { A: "Word cannot print justified text", B: "Justified text creates uneven gaps between words that slow young readers", C: "Left-aligned text shrinks margins automatically", D: "Justified text makes letters italic" } },
+      { id: 4,  sec: "Section 1 — Simple Design Basics", q: "You want a short tip to clearly belong to Activity 2 rather than Activity 3 on the same page. What works best?", opts: { A: "Put a thick colourful border around every line", B: "Leave less space between Activity 2 and the tip, and more space before Activity 3", C: "Shrink page margins to 0.3 cm", D: "Centre Activity 2 and right-align Activity 3" } },
+      { id: 5,  sec: "Section 1 — Simple Design Basics", q: "Which font pairing looks cleanest on a module cover?", opts: { A: "One friendly bold heading font paired with one simple, clean body font", B: "Four curly script fonts together", C: "Two nearly identical fonts that look like a mistake", D: "A decorative handwriting font for tiny footnotes" } },
+      { id: 6,  sec: "Section 1 — Simple Design Basics", q: "For a printed Grade 3 worksheet (ages 8–9), which body text size and line spacing is easiest to read?", opts: { A: "8 pt text with tight spacing (1.0)", B: "9 pt text with cramped spacing (0.9)", C: "12–13 pt text with open spacing (1.3–1.45)", D: "22 pt text with tight spacing (1.0)" } },
+      { id: 7,  sec: "Section 1 — Simple Design Basics", q: "Which colour pairing is easiest to read from the back of a bright classroom?", opts: { A: "Yellow text on a white background", B: "Light pink text on an orange background", C: "White text on a deep dark navy background", D: "Light blue text on a green background" } },
+      { id: 8,  sec: "Section 1 — Simple Design Basics", q: "Why does sticking to one main highlight colour per page usually look cleaner than using four bright colours?", opts: { A: "Printers cannot print more than two colours", B: "One highlight colour directs the eye straight to key items instead of making everything compete", C: "Children cannot see multiple colours on paper", D: "Four bright colours delete white space" } },
+      { id: 9,  sec: "Section 1 — Simple Design Basics", q: "A Grade 5 sheet has a flat cartoon on question 1, a shiny 3D render on question 2, and a pencil sketch on question 3. What is wrong?", opts: { A: "Worksheets should have no pictures", B: "Mixing three different picture styles makes the sheet look pieced together and distracting", C: "Only 3D renders print clearly", D: "Every question needs a different style" } },
+      { id: 10, sec: "Section 1 — Simple Design Basics", q: "Which instruction is clearest for a Grade 3 child (ages 8–9)?", opts: { A: "\"Synthesise two affective states experienced during the collaborative exercise.\"", B: "\"Circle 2 feelings you had during the game.\"", C: "\"Evaluate interpersonal emotional resonance from the icebreaker.\"", D: "\"Indicate dual subjective reactions prior to debriefing.\"" } },
+
+      { id: 11, sec: "Section 2 — Canva (Free), Word & File Basics", q: "Before sharing a Canva certificate template so teammates only edit the student name without moving the border, what should you do?", opts: { A: "Flatten everything into one JPG", B: "Lock the background and border, leaving only the name and date text unlocked", C: "Delete the border before sharing", D: "Add a note asking people not to click the border" } },
+      { id: 12, sec: "Section 2 — Canva (Free), Word & File Basics", q: "Which size and format work well for a tall portrait Instagram post (4:5) exported from Canva (Free)?", opts: { A: "1080 × 1350 px, PNG", B: "200 × 250 px, BMP", C: "5000 × 6250 px, TIFF", D: "A4 PDF Print" } },
+      { id: 13, sec: "Section 2 — Canva (Free), Word & File Basics", q: "Drawn rectangles (Insert → Shapes) around activity steps in Word often split across pages. What is a cleaner replacement?", opts: { A: "Thicker dashed rectangles", B: "A 1-cell table with \"Allow row to break across pages\" turned off", C: "Pressing Spacebar 40 times per line", D: "Pasting screenshots of text" } },
+      { id: 14, sec: "Section 2 — Canva (Free), Word & File Basics", q: "What is the cleanest way to start Activity 4 at the top of the next page in Word?", opts: { A: "Pressing Enter 12 times", B: "Inserting a Page Break (Ctrl + Enter)", C: "Typing a line of underscores", D: "Covering half the page with a white box" } },
+      { id: 15, sec: "Section 2 — Canva (Free), Word & File Basics", q: "Where should page numbers live in a 30-page Word manual so they stay aligned when text changes?", opts: { A: "Typed inside the body text at the bottom of each page", B: "Inside Word's Header/Footer using automatic page numbers", C: "Inside loose floating shapes", D: "Pasted as small images on each page" } },
+      { id: 16, sec: "Section 2 — Canva (Free), Word & File Basics", q: "A 14-page brochure PDF is 48 MB and sends slowly on WhatsApp. What is the best fix?", opts: { A: "Send 14 photos of your laptop screen", B: "Export as PDF Standard (screen quality) so text stays crisp and file size drops", C: "Put the 48 MB PDF in an uncompressed folder", D: "Paste all pages into one chat message" } },
+      { id: 17, sec: "Section 2 — Canva (Free), Word & File Basics", q: "Which file name makes it easiest to find the latest Grade 5 Empathy Worksheet?", opts: { A: "final_final_NEW_use_this2.pdf", B: "QMC_G5_Empathy_Worksheet_v02_2026-12-14.pdf", C: "doc1 (3).pdf", D: "updated work!!.pdf" } },
+
+      { id: 18, sec: "Section 3 — Design Aptitude", q: "Spot the typo in this certificate line: \"Awarded for enthusiastic particpation in the Grade 6 Leadership Lab.\"", opts: { A: "enthusiastic", B: "particpation", C: "Leadership", D: "No typo" } },
+      { id: 19, sec: "Section 3 — Design Aptitude", q: "You copy the colour code #0E1F5B across four slides. Which slide has a mistyped code?", opts: { A: "Slide 2: #0E1F5B", B: "Slide 3: #0E1F5B", C: "Slide 4: #0E15FB", D: "Slide 5: #0E1F5B" } },
+      { id: 20, sec: "Section 3 — Design Aptitude", q: "On a 3-card row, Card 1 and Card 2 have 16 px inner padding, while Card 3 has 6 px (text nearly touching its border). What stands out right away?", opts: { A: "Card 3 looks cramped and uneven next to Cards 1 and 2", B: "Card 3 prints darker", C: "Cards 1 and 2 lose their headings", D: "Nothing looks different" } },
+      { id: 21, sec: "Section 3 — Design Aptitude", q: "A trainer needs 120 copies of a 4-page double-sided worksheet (2 pages per physical A4 sheet). How many blank A4 sheets are needed before test prints?", opts: { A: "120 sheets", B: "240 sheets", C: "480 sheets", D: "60 sheets" } },
+      { id: 22, sec: "Section 3 — Design Aptitude", q: "Order these slide layers from bottom (back) to top (front): (1) White heading text, (2) Full-slide background shape, (3) Dark translucent strip.", opts: { A: "1 → 2 → 3", B: "2 → 3 → 1", C: "3 → 1 → 2", D: "1 → 3 → 2" } },
+      { id: 23, sec: "Section 3 — Design Aptitude", q: "Four design tasks arrive at 10:00 AM. Which one should you do first?", opts: { A: "A worksheet needed for a school session starting at 11:30 AM today", B: "Next quarter's social highlight icons", C: "Icon research for a module due next month", D: "Sorting last year's photo archive" } },
+      { id: 24, sec: "Section 3 — Design Aptitude", q: "Which design request gives a teammate enough detail to start right away?", opts: { A: "\"Make a nice hiring poster soon with good colours.\"", B: "\"A4 print hiring poster for Puttur Facilitator, due Thursday 3 PM, final text attached, dark background with one highlight colour, export PDF Print with bleed.\"", C: "\"Make something cool like last week, ASAP.\"", D: "\"Do the usual event post whenever free.\"" } },
+      { id: 25, sec: "Section 3 — Design Aptitude", q: "For a Grade 4 sheet on \"Handling Mistakes Calmly\", which simple picture idea fits children best?", opts: { A: "A dark courtroom hammer hitting a desk", B: "A crinkled paper boat refolded into a paper plane, showing a mistake can become a fresh try", C: "A flashing red siren saying \"FAILURE\"", D: "An empty corporate boardroom" } }
+    ];
+
+    var sessionActive = false;
+    var submitted = false;
+    var remainingSeconds = TOTAL_SECONDS;
+    var timerHandle = null;
+    var violations = 0;
+    var violationLog = [];
+    var lastViolationAt = 0;
+    var startTimestamp = 0;
+    var attemptRefId = "";
+    var participant = {};
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderQuestions() {
+      var mount = document.getElementById("questionsMount");
+      var lastSec = "";
+      var html = "";
+      for (var i = 0; i < QUESTIONS.length; i++) {
+        var item = QUESTIONS[i];
+        html += '<div class="card">';
+        if (item.sec !== lastSec) {
+          html += '<div class="section-tag">' + escapeHtml(item.sec) + '</div>';
+          lastSec = item.sec;
+        }
+        html += '<div class="q-title">Q' + item.id + '. ' + escapeHtml(item.q) + '</div>';
+        html += '<div class="options">';
+        ["A", "B", "C", "D"].forEach(function (letter) {
+          html += '<label class="opt-label">' +
+            '<input type="radio" name="q_' + item.id + '" value="' + letter + '" />' +
+            '<span><strong>' + letter + '.</strong> ' + escapeHtml(item.opts[letter]) + '</span>' +
+            '</label>';
+        });
+        html += '</div></div>';
+      }
+      mount.innerHTML = html;
+      mount.addEventListener("change", updateProgress);
+    }
+
+    function collectResponses() {
+      var out = {};
+      for (var i = 1; i <= QUESTIONS.length; i++) {
+        var checked = document.querySelector('input[name="q_' + i + '"]:checked');
+        out[String(i)] = checked ? checked.value : "";
+      }
+      return out;
+    }
+
+    function updateProgress() {
+      var resp = collectResponses();
+      var answered = 0;
+      Object.keys(resp).forEach(function (k) {
+        if (resp[k]) answered++;
+      });
+      document.getElementById("progressPill").textContent = "Answered: " + answered + " / " + QUESTIONS.length;
+    }
+
+    function formatClock(sec) {
+      var m = Math.floor(sec / 60);
+      var s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function requestFullscreenSafe() {
+      var el = document.documentElement;
+      if (el.requestFullscreen) {
+        return el.requestFullscreen().catch(function () {});
+      }
+      return Promise.resolve();
+    }
+
+    function recordViolation(reasonText) {
+      if (!sessionActive || submitted) return;
+      var now = Date.now();
+      if (now - lastViolationAt < 1200) return;
+      lastViolationAt = now;
+
+      violations++;
+      violationLog.push(reasonText);
+      document.getElementById("violationPill").textContent = "Warnings: " + violations + " / " + MAX_VIOLATIONS;
+
+      if (violations >= MAX_VIOLATIONS) {
+        submitAssessment("Auto-Submitted (Proctor Limit)", violationLog.join("; "));
+        return;
+      }
+
+      document.getElementById("warningMessage").textContent =
+        "Warning " + violations + " of " + MAX_VIOLATIONS + ": " + reasonText + ".";
+      document.getElementById("warningOverlay").classList.remove("hidden");
+    }
+
+    function enqueuePending(payload) {
+      try {
+        var list = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || "[]");
+        list.push(payload);
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function flushPendingQueue() {
+      try {
+        var list = JSON.parse(localStorage.getItem(PENDING_QUEUE_KEY) || "[]");
+        if (!list.length) return;
+        var remaining = [];
+        list.forEach(function (item) {
+          fetch(SHEET_WEBHOOK_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(item)
+          }).catch(function () {
+            remaining.push(item);
+          });
+        });
+        localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (e) {}
+    }
+
+    function submitAssessment(statusLabel, reasonLabel) {
+      if (submitted) return;
+      submitted = true;
+      sessionActive = false;
+      clearInterval(timerHandle);
+      document.body.classList.remove("proctor-active");
+      document.getElementById("warningOverlay").classList.add("hidden");
+      document.getElementById("quizForm").classList.add("hidden");
+      document.getElementById("doneCard").classList.remove("hidden");
+
+      if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(function () {});
+      }
+
+      var elapsedSec = Math.max(1, Math.round((Date.now() - startTimestamp) / 1000));
+      var payload = {
+        timestamp: new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
+        refId: attemptRefId,
+        name: participant.name,
+        role: participant.role,
+        email: participant.email,
+        phone: participant.phone,
+        status: statusLabel,
+        reason: reasonLabel,
+        timeTaken: formatClock(elapsedSec),
+        responses: collectResponses()
+      };
+
+      document.getElementById("doneSummary").textContent =
+        "Thank you, " + participant.name + ". Reference ID: " + attemptRefId + " (" + statusLabel + ").";
+
+      var syncEl = document.getElementById("syncStatus");
+      fetch(SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      }).then(function () {
+        syncEl.textContent = "Submitted to the QMC Google Sheet.";
+      }).catch(function () {
+        enqueuePending(payload);
+        syncEl.textContent = "Connection interrupted — saved locally and queued for automatic retry.";
+      });
+    }
+
+    document.getElementById("startForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = document.getElementById("candName").value.trim();
+      var role = document.getElementById("candRole").value.trim();
+      var email = document.getElementById("candEmail").value.trim();
+      var phone = document.getElementById("candPhone").value.replace(/\D/g, "");
+      var errEl = document.getElementById("startError");
+
+      if (phone.length < 10) {
+        errEl.textContent = "Please enter a valid 10-digit mobile number.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      errEl.classList.add("hidden");
+
+      participant = { name: name, role: role, email: email, phone: phone.slice(-10) };
+      attemptRefId = "QMC-" + Date.now().toString(36).toUpperCase();
+      startTimestamp = Date.now();
+      sessionActive = true;
+
+      renderQuestions();
+      document.getElementById("introCard").classList.add("hidden");
+      document.getElementById("hudBar").classList.remove("hidden");
+      document.getElementById("quizForm").classList.remove("hidden");
+      document.body.classList.add("proctor-active");
+      requestFullscreenSafe();
+
+      timerHandle = setInterval(function () {
+        remainingSeconds--;
+        document.getElementById("timerPill").textContent = formatClock(Math.max(0, remainingSeconds));
+        if (remainingSeconds <= 0) {
+          submitAssessment("Auto-Submitted (Time Up)", "Timer reached 00:00");
+        }
+      }, 1000);
+    });
+
+    document.getElementById("quizForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      submitAssessment(
+        "Completed",
+        violationLog.length ? "Warnings: " + violationLog.join("; ") : "Submitted Normally"
+      );
+    });
+
+    document.getElementById("resumeBtn").addEventListener("click", function () {
+      document.getElementById("warningOverlay").classList.add("hidden");
+      requestFullscreenSafe();
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) recordViolation("Switched tab or minimised window");
+    });
+
+    window.addEventListener("blur", function () {
+      recordViolation("Left the assessment window");
+    });
+
+    document.addEventListener("fullscreenchange", function () {
+      if (sessionActive && !submitted && !document.fullscreenElement) {
+        recordViolation("Exited fullscreen mode");
+      }
+    });
+
+    ["copy", "cut", "paste", "contextmenu"].forEach(function (evtName) {
+      document.addEventListener(evtName, function (e) {
+        if (sessionActive && !submitted) e.preventDefault();
+      });
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!sessionActive || submitted) return;
+      var k = e.key.toLowerCase();
+      if (k === "f12" || ((e.ctrlKey || e.metaKey) && ["c", "v", "x", "u", "s", "p"].indexOf(k) !== -1)) {
+        e.preventDefault();
+      }
+    });
+
+    flushPendingQueue();
+  </script>
+</body>
+</html>
